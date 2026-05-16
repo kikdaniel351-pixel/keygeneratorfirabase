@@ -1,0 +1,446 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AuthKey Quantum Studio</title>
+    <style>
+        /* VARIABLES DE COLOR RGB EXTRA NEÓN */
+        :root {
+            --bg-ultra-dark: #030008;
+            --neon-cyan: #00f2fe;
+            --neon-magenta: #ff007f;
+            --neon-purple: #9d4edd;
+            --neon-green: #39ff14;
+            --glass-bg: rgba(10, 6, 22, 0.75);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-ultra-dark);
+            color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* LIENZO PARA LA LLUVIA DE CÓDIGO DE FONDO */
+        #matrixCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            opacity: 0.15;
+        }
+
+        /* CONTENEDOR CON BORDE ANIMADO INFINITO (EFECTO SPINNING) */
+        .contenedor-borde-neon {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 440px;
+            padding: 3px; /* Grosor del borde neón */
+            border-radius: 24px;
+            overflow: hidden;
+            background: linear-gradient(0deg, var(--neon-cyan), var(--neon-magenta), var(--neon-purple), var(--neon-cyan));
+            background-size: 100% 400%;
+            animation: rotarGlow 6s linear infinite;
+            box-shadow: 0 0 40px rgba(157, 78, 221, 0.3);
+        }
+
+        @keyframes rotarGlow {
+            0% { background-position: 0% 0%; }
+            100% { background-position: 0% 400%; }
+        }
+
+        /* TARJETA INTERNA GLASSMORPHISM */
+        .tarjeta-generador {
+            background: var(--glass-bg);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border-radius: 21px;
+            padding: 35px;
+            text-align: center;
+            position: relative;
+        }
+
+        /* ICONO FLOTANTE CON BRILLO INTERMITENTE */
+        .escudo-contenedor {
+            width: 75px;
+            height: 75px;
+            background: rgba(255, 0, 127, 0.1);
+            border: 2px solid var(--neon-magenta);
+            border-radius: 50px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 35px;
+            margin: 0 auto 20px auto;
+            box-shadow: 0 0 20px var(--neon-magenta), inset 0 0 10px var(--neon-magenta);
+            animation: flotar 3s ease-in-out infinite, pulsoGlow 2s infinite alternate;
+        }
+
+        @keyframes flotar {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        @keyframes pulsoGlow {
+            0% { box-shadow: 0 0 15px var(--neon-magenta); }
+            100% { box-shadow: 0 0 30px var(--neon-cyan); border-color: var(--neon-cyan); }
+        }
+
+        /* TÍTULOS RGB GRADIENT */
+        h2 {
+            font-size: 28px;
+            font-weight: 900;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            background: linear-gradient(90deg, #fff, var(--neon-cyan), var(--neon-magenta), #fff);
+            background-size: 300% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: textoBrillo 4s linear infinite;
+        }
+
+        @keyframes textoBrillo {
+            0% { background-position: 0% center; }
+            100% { background-position: 300% center; }
+        }
+
+        .subtitulo {
+            font-size: 12px;
+            color: #a29bfe;
+            margin-top: 5px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        /* CONTROLES / INPUTS */
+        .seccion-control {
+            margin: 30px 0;
+            text-align: left;
+        }
+
+        label {
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--neon-cyan);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            display: block;
+            margin-bottom: 10px;
+            text-shadow: 0 0 5px rgba(0, 242, 254, 0.5);
+        }
+
+        select {
+            width: 100%;
+            padding: 15px;
+            background-color: rgba(5, 2, 12, 0.9);
+            border: 1px solid var(--neon-purple);
+            border-radius: 12px;
+            color: #ffffff;
+            font-size: 15px;
+            font-weight: bold;
+            outline: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: inset 0 0 10px rgba(157, 78, 221, 0.2);
+        }
+
+        select:focus {
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 15px var(--neon-cyan), inset 0 0 10px rgba(0, 242, 254, 0.3);
+        }
+
+        /* BOTÓN CON LUZ DE NEÓN PULSANTE */
+        .btn-principal {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, var(--neon-magenta), var(--neon-purple));
+            border: none;
+            border-radius: 12px;
+            color: #ffffff;
+            font-size: 15px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 0 20px rgba(255, 0, 127, 0.4);
+            text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+        }
+
+        .btn-principal:hover {
+            transform: scale(1.03);
+            background: linear-gradient(135deg, var(--neon-cyan), var(--neon-purple));
+            box-shadow: 0 0 30px var(--neon-cyan);
+        }
+
+        /* CONTENEDOR DE RESULTADO */
+        .contenedor-resultado {
+            margin-top: 30px;
+            padding-top: 25px;
+            border-top: 2px dashed rgba(255, 0, 127, 0.2);
+            display: none;
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.9) translateY(10px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .bloque-key {
+            display: flex;
+            background-color: rgba(0, 0, 0, 0.8);
+            border: 2px solid var(--neon-cyan);
+            border-radius: 12px;
+            overflow: hidden;
+            margin-top: 10px;
+            box-shadow: 0 0 15px rgba(0, 242, 254, 0.2);
+        }
+
+        .input-key {
+            flex: 1;
+            padding: 16px;
+            background: transparent;
+            border: none;
+            color: #fff;
+            text-shadow: 0 0 8px var(--neon-cyan);
+            font-family: 'Consolas', monospace;
+            font-size: 18px;
+            font-weight: 800;
+            text-align: center;
+            outline: none;
+            letter-spacing: 1.5px;
+        }
+
+        .btn-copiar {
+            background-color: rgba(255, 255, 255, 0.05);
+            border: none;
+            border-left: 2px solid var(--neon-cyan);
+            color: #ffffff;
+            padding: 0 20px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-copiar:hover {
+            background-color: var(--neon-magenta);
+            box-shadow: inset 0 0 15px rgba(255, 255, 255, 0.5);
+            border-left-color: var(--neon-magenta);
+        }
+
+        /* CONSOLA DE EVENTOS MULTICOLOR */
+        .consola-logger {
+            margin-top: 25px;
+            background: rgba(5, 1, 10, 0.9);
+            border-radius: 10px;
+            padding: 12px;
+            font-family: 'Consolas', monospace;
+            font-size: 11px;
+            color: var(--neon-green);
+            text-align: left;
+            border: 1px solid rgba(57, 255, 20, 0.2);
+            max-height: 85px;
+            overflow-y: auto;
+            box-shadow: inset 0 0 8px rgba(57, 255, 20, 0.1);
+        }
+
+        .consola-linea {
+            margin-bottom: 4px;
+            text-shadow: 0 0 3px currentColor;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Lluvia Matrix de Fondo -->
+    <canvas id="matrixCanvas"></canvas>
+
+    <!-- Contenedor con Borde Giratorio -->
+    <div class="contenedor-borde-neon">
+        <div class="tarjeta-generador">
+            <div class="escudo-contenedor">⚡</div>
+            <h2>NEXUS AUTH</h2>
+            <p class="subtitulo">Núcleo de Licencias Cuánticas</p>
+
+            <div class="seccion-control">
+                <label>🕒 TIEMPO DE EXPIRACIÓN</label>
+                <select id="tiempoValidez"></select>
+            </div>
+
+            <button class="btn-principal" id="btnGenerar">GENERAR CREDENCIAL</button>
+
+            <div class="contenedor-resultado" id="zonaResultado">
+                <label>🔑 TOKEN ENCRIPTADO GENERADO</label>
+                <div class="bloque-key">
+                    <input type="text" class="input-key" id="inputToken" readonly>
+                    <button class="btn-copiar" id="btnCopiar">Copiar</button>
+                </div>
+            </div>
+
+            <div class="consola-logger" id="consolaLogger">
+                <div class="consola-linea" style="color: #39ff14;">[SISTEMA]: Núcleo cuántico online. Listo.</div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+    <script>
+        // CONFIGURACIÓN DE TU PROYECTO
+        const firebaseConfig = {
+            apiKey: "COLOCA_AQUÍ_TU_API_KEY", // <-- Pon tu API Key real de Firebase aquí
+            authDomain: "key-generator-a3219.firebaseapp.com",
+            databaseURL: "https://key-generator-a3219-default-rtdb.firebaseio.com",
+            projectId: "key-generator-a3219",
+            storageBucket: "key-generator-a3219.appspot.com"
+        };
+
+        // Inicializar Firebase
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+
+        // Elementos de la interfaz
+        const btnGenerar = document.getElementById('btnGenerar');
+        const tiempoValidez = document.getElementById('tiempoValidez');
+        const zonaResultado = document.getElementById('zonaResultado');
+        const inputToken = document.getElementById('inputToken');
+        const btnCopiar = document.getElementById('btnCopiar');
+        const consolaLogger = document.getElementById('consolaLogger');
+
+        // Función para escribir en la terminal interactiva con colores personalizados
+        function logEscribir(texto, color = "#39ff14") {
+            const nuevaLinea = document.createElement('div');
+            nuevaLinea.className = "consola-linea";
+            nuevaLinea.style.color = color;
+            nuevaLinea.innerText = `[LOG]: ${texto}`;
+            consolaLogger.appendChild(nuevaLinea);
+            consolaLogger.scrollTop = consolaLogger.scrollHeight;
+        }
+
+        // Llenar el combo box de 5 en 5 días hasta 30
+        for (let i = 5; i <= 30; i += 5) {
+            const opcion = document.createElement('option');
+            opcion.value = i;
+            opcion.innerText = `Acceso Premium: ${i} Días`;
+            tiempoValidez.appendChild(opcion);
+        }
+
+        // Generador de formato avanzado (XXXX-XXXX-XXXX-XXXX)
+        function crearKeyUltra() {
+            const caracteres = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            let totalBloques = [];
+            for (let b = 0; b < 4; b++) {
+                let bloque = '';
+                for (let i = 0; i < 4; i++) {
+                    bloque += caracteres.charAt(Math.floor(Math.random() * caracteres.length));
+                }
+                totalBloques.push(bloque);
+            }
+            return "NEXUS-" + totalBloques.join('-');
+        }
+
+        // Lógica del botón de generación
+        btnGenerar.addEventListener('click', () => {
+            btnGenerar.innerText = "INYECTANDO DATOS...";
+            btnGenerar.disabled = true;
+            logEscribir("Abriendo tunel seguro hacia Firebase...", "#00f2fe");
+
+            const nuevaKey = crearKeyUltra();
+            const dias = parseInt(tiempoValidez.value);
+            const tiempoExpiracion = Date.now() + (dias * 24 * 60 * 60 * 1000);
+            const etiquetaValidez = `${dias} Días`;
+
+            // Carga a Base de Datos
+            database.ref('Tokens/' + nuevaKey).set({
+                token: nuevaKey,
+                estado: "activo",
+                validoPor: etiquetaValidez,
+                expiraEn: tiempoExpiracion,
+                creadoEn: Date.now()
+            }).then(() => {
+                btnGenerar.innerText = "GENERAR CREDENCIAL";
+                btnGenerar.disabled = false;
+
+                inputToken.value = nuevaKey;
+                zonaResultado.style.display = 'block';
+                logEscribir(`ÉXITO: Token subido y activado por ${dias} días.`, "#ff007f");
+            }).catch((error) => {
+                btnGenerar.innerText = "GENERAR CREDENCIAL";
+                btnGenerar.disabled = false;
+                logEscribir(`FALLO CRÍTICO: ${error.message}`, "#ff0000");
+            });
+        });
+
+        // Lógica del botón Copiar
+        btnCopiar.addEventListener('click', () => {
+            inputToken.select();
+            inputToken.setSelectionRange(0, 99999);
+            navigator.clipboard.writeText(inputToken.value).then(() => {
+                btnCopiar.innerText = "✓ OK";
+                logEscribir("Cadena copiada al portapapeles local.", "#9d4edd");
+                
+                setTimeout(() => {
+                    btnCopiar.innerText = "Copiar";
+                }, 2000);
+            });
+        });
+
+        /* ========================================================
+           CÓDIGO EFECTO DE LLUVIA MATRIX DIGITAL DE FONDO 
+        ======================================================== */
+        const canvas = document.getElementById('matrixCanvas');
+        const ctx = canvas.getContext('2d');
+
+        function redimensionarCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        redimensionarCanvas();
+        window.addEventListener('resize', redimensionarCanvas);
+
+        const letras = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$⚡★";
+        const tamanoFuente = 14;
+        const columnas = canvas.width / tamanoFuente;
+        const caidaGotas = Array(Math.floor(columnas)).fill(1);
+
+        function dibujarMatrix() {
+            ctx.fillStyle = 'rgba(3, 0, 8, 0.05)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Alterna colores entre Cyan y Magenta aleatoriamente para las letras
+            ctx.fillStyle = Math.random() > 0.5 ? '#00f2fe' : '#ff007f';
+            ctx.font = tamanoFuente + 'px monospace';
+
+            for (let i = 0; i < caidaGotas.length; i++) {
+                const texto = letras.charAt(Math.floor(Math.random() * letras.length));
+                ctx.fillText(texto, i * tamanoFuente, caidaGotas[i] * tamanoFuente);
+
+                if (caidaGotas[i] * tamanoFuente > canvas.height && Math.random() > 0.975) {
+                    caidaGotas[i] = 0;
+                }
+                caidaGotas[i]++;
+            }
+        }
+        setInterval(dibujarMatrix, 33);
+    </script>
+</body>
+</html>
